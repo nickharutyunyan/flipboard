@@ -2,16 +2,15 @@
   position: relative;
   width: 32px;
   height: 48px;
-  background: var(--flap-bg);
+  background: #111;
   border-radius: 4px;
   font-family: var(--font-mono);
-  font-size: 36px;
+  font-size: 34px;
   font-weight: 500;
-  line-height: 48px;
-  color: var(--foreground);
+  color: #e2e8f0;
   text-align: center;
-  perspective: 200px;
-  box-shadow: 0 4px 8px var(--flap-shadow);
+  perspective: 600px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
   user-select: none;
 }
 
@@ -19,13 +18,13 @@
   content: '';
   position: absolute;
   top: 50%;
-  left: -1px;
-  right: -1px;
+  left: -2px;
+  right: -2px;
   height: 2px;
   margin-top: -1px;
-  background: rgba(0, 0, 0, 0.8);
-  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.05);
+  background: #000;
   z-index: 10;
+  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
 .flap {
@@ -34,26 +33,43 @@
   right: 0;
   height: 50%;
   overflow: hidden;
-  background: var(--flap-bg);
+  background: #1e2128;
   backface-visibility: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.flap span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 48px;
+  line-height: 48px;
 }
 
 .top {
   top: 0;
-  border-radius: 4px 4px 0 0;
   transform-origin: bottom center;
-  line-height: 48px; /* Same as cell height so top half of text shows */
+  border-radius: 4px 4px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.top span {
+  top: 0;
 }
 
 .bottom {
   bottom: 0;
-  border-radius: 0 0 4px 4px;
   transform-origin: top center;
-  line-height: 0px; /* Offset so bottom half of text shows */
+  border-radius: 0 0 4px 4px;
+  box-shadow: inset 0 12px 12px rgba(0,0,0,0.4);
 }
 
-/* Static background showing NEXT char at top, CURRENT char at bottom */
+.bottom span {
+  bottom: 0;
+}
+
+/* Static Back Layers */
 .staticTop {
   z-index: 1;
 }
@@ -62,7 +78,7 @@
   z-index: 1;
 }
 
-/* The card that actually physically rotates */
+/* Animating Front/Back of the Flipper Card */
 .flipperTop {
   z-index: 3;
 }
@@ -72,21 +88,20 @@
   transform: rotateX(180deg);
 }
 
-/* Animation classes applied by React */
 .flipping .flipperTop {
-  animation: flip 0.15s ease-in forwards;
+  animation: flipTop 0.06s ease-in forwards;
 }
 
 .flipping .flipperBottom {
-  animation: flipBack 0.15s ease-out forwards;
+  animation: flipBottom 0.06s ease-out forwards;
 }
 
-@keyframes flip {
+@keyframes flipTop {
   0% { transform: rotateX(0deg); }
   100% { transform: rotateX(-180deg); }
 }
 
-@keyframes flipBack {
+@keyframes flipBottom {
   0% { transform: rotateX(180deg); }
   100% { transform: rotateX(0deg); }
 }
