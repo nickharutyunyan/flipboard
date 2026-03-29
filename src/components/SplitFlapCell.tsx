@@ -7,7 +7,7 @@ const CHARS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-:';
 
 interface SplitFlapCellProps {
   char: string;
-  delay?: number; // stagger delay in ms
+  delay?: number;
 }
 
 export default function SplitFlapCell({ char, delay = 0 }: SplitFlapCellProps) {
@@ -17,19 +17,18 @@ export default function SplitFlapCell({ char, delay = 0 }: SplitFlapCellProps) {
   const isAnimatingRef = useRef(false);
   const delayTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Sanitize the incoming target character
   const sanitize = (c: string): string => {
     const upper = (c || ' ').toUpperCase();
     return CHARS.includes(upper) ? upper : ' ';
   };
 
-  const renderChar = useCallback((topChar: string, bottomChar: string) => {
+  const updateStaticLayers = useCallback((topChar: string, bottomChar: string) => {
     const el = cellRef.current;
     if (!el) return;
-    const topStatic = el.querySelector('[data-role="static-top"]') as HTMLElement;
-    const bottomStatic = el.querySelector('[data-role="static-bottom"]') as HTMLElement;
-    if (topStatic) topStatic.textContent = topChar;
-    if (bottomStatic) bottomStatic.textContent = bottomChar;
+    const topEl = el.querySelector('[data-role="static-top"]') as HTMLElement;
+    const bottomEl = el.querySelector('[data-role="static-bottom"]') as HTMLElement;
+    if (topEl) topEl.textContent = topChar;
+    if (bottomEl) bottomEl.textContent = bottomChar;
   }, []);
 
   const doSingleFlip = useCallback((fromChar: string, toChar: string): Promise<void> => {
@@ -37,40 +36,41 @@ export default function SplitFlapCell({ char, delay = 0 }: SplitFlapCellProps) {
       const el = cellRef.current;
       if (!el) { resolve(); return; }
 
-      // Set up the static background: top shows the NEW char, bottom shows the OLD char
-      renderChar(toChar, fromChar);
+      // Static background: top = new char (will be revealed), bottom = old char
+      updateStaticLayers(toChar, fromChar);
 
-      // Create the animated flap elements
+      // Create animated flipper elements
       const flipperTop = document.createElement('div');
       flipperTop.className = [styles.flap, styles.top, styles.flipperTop].join(' ');
-      flipperTop.innerHTML = `<span>${fromChar}</span>`;
+      flipperTop.textContent = fromChar;
 
       const flipperBottom = document.createElement('div');
       flipperBottom.className = [styles.flap, styles.bottom, styles.flipperBottom].join(' ');
-      flipperBottom.innerHTML = `<span>${toChar}</span>`;
+      flipperBottom.textContent = toChar;
 
       el.appendChild(flipperTop);
       el.appendChild(flipperBottom);
 
-      // Trigger the animation
-      void flipperTop.offsetHeight; // force reflow
+      // Force reflow before adding animation classes
+      void flipperTop.offsetWidth;
       flipperTop.classList.add(styles.animateFlipTop);
       flipperBottom.classList.add(styles.animateFlipBottom);
 
+      let resolved = false;
       const onDone = () => {
-        // Clean up: update static layers to both show the new char, remove flippers
-        renderChar(toChar, toChar);
+        if (resolved) return;
+        resolved = true;
+        updateStaticLayers(toChar, toChar);
         flipperTop.remove();
         flipperBottom.remove();
         resolve();
       };
 
       flipperTop.addEventListener('animationend', onDone, { once: true });
-      
-      // Safety fallback in case animationend doesn't fire
-      setTimeout(onDone, 120);
+      // Safety fallback
+      setTimeout(onDone, 150);
     });
-  }, [renderChar]);
+  }, [updateStaticLayers]);
 
   const runFlipSequence = useCallback(async () => {
     if (isAnimatingRef.current) return;
@@ -79,7 +79,6 @@ export default function SplitFlapCell({ char, delay = 0 }: SplitFlapCellProps) {
     const target = targetCharRef.current;
     let cur = currentCharRef.current;
 
-    // Cycle through intermediate characters to reach the target
     while (cur !== target) {
       let idx = CHARS.indexOf(cur);
       if (idx === -1) idx = 0;
@@ -90,16 +89,13 @@ export default function SplitFlapCell({ char, delay = 0 }: SplitFlapCellProps) {
       cur = nextChar;
       currentCharRef.current = cur;
 
-      // Check if target changed mid-cycle (user typed something new)
-      if (targetCharRef.current !== target) {
-        // Retarget — keep cycling towards new target
-        break;
-      }
+      // If target changed mid-cycle, retarget
+      if (targetCharRef.current !== target) break;
     }
 
     isAnimatingRef.current = false;
 
-    // If target changed while we were flipping, re-run
+    // Re-run if target changed while animating
     if (currentCharRef.current !== targetCharRef.current) {
       runFlipSequence();
     }
@@ -118,18 +114,18 @@ export default function SplitFlapCell({ char, delay = 0 }: SplitFlapCellProps) {
     }
   }, [char, delay, runFlipSequence]);
 
-  // Initial render: set both halves to current char
+  // Initial render
   useEffect(() => {
-    renderChar(currentCharRef.current, currentCharRef.current);
-  }, [renderChar]);
+    updateStaticLayers(currentCharRef.current, currentCharRef.current);
+  }, [updateStaticLayers]);
 
   return (
     <div ref={cellRef} className={styles.cell}>
       <div className={`${styles.flap} ${styles.top} ${styles.staticTop}`} data-role="static-top">
-        <span>{' '}</span>
+        {' '}
       </div>
       <div className={`${styles.flap} ${styles.bottom} ${styles.staticBottom}`} data-role="static-bottom">
-        <span>{' '}</span>
+        {' '}
       </div>
     </div>
   );

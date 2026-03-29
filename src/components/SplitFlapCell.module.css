@@ -2,74 +2,71 @@
   position: relative;
   width: 32px;
   height: 48px;
-  background: #111;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 34px;
-  font-weight: 500;
-  color: #e2e8f0;
-  text-align: center;
-  perspective: 600px;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  perspective: 300px;
   user-select: none;
 }
 
-.cell::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: -2px;
-  right: -2px;
-  height: 2px;
-  margin-top: -1px;
-  background: #000;
-  z-index: 10;
-  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.1);
-}
-
+/* ──────── Common Flap ──────── */
 .flap {
   position: absolute;
   left: 0;
   right: 0;
   height: 50%;
   overflow: hidden;
-  background: #1e2128;
   backface-visibility: hidden;
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.flap span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 48px;
+  -webkit-backface-visibility: hidden;
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: #e2e8f0;
   line-height: 48px;
+  text-align: center;
+  box-sizing: border-box;
 }
 
+/* ──────── Top half ──────── */
 .top {
   top: 0;
-  transform-origin: bottom center;
-  border-radius: 4px 4px 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, #2a2e38 0%, #24272f 100%);
+  transform-origin: 50% 100%;
 }
 
-.top span {
-  top: 0;
-}
-
+/* ──────── Bottom half ──────── */
 .bottom {
-  bottom: 0;
-  transform-origin: top center;
-  border-radius: 0 0 4px 4px;
-  box-shadow: inset 0 12px 12px rgba(0,0,0,0.4);
+  top: 50%;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(180deg, #1e2128 0%, #1a1d24 100%);
+  transform-origin: 50% 0%;
+  line-height: 0px;
 }
 
-.bottom span {
-  bottom: 0;
+/* The center line / hinge shadow */
+.cell::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  margin-top: -0.5px;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 20;
+  pointer-events: none;
 }
 
-/* Static Back Layers */
+/* Ambient shadow under each cell */
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ──────── z-index layers ──────── */
 .staticTop {
   z-index: 1;
 }
@@ -78,30 +75,30 @@
   z-index: 1;
 }
 
-/* Animating Front/Back of the Flipper Card */
 .flipperTop {
-  z-index: 3;
+  z-index: 5;
 }
 
 .flipperBottom {
-  z-index: 2;
+  z-index: 4;
   transform: rotateX(180deg);
 }
 
-.flipping .flipperTop {
-  animation: flipTop 0.06s ease-in forwards;
+/* ──────── Animations ──────── */
+.animateFlipTop {
+  animation: flipDown 0.08s ease-in forwards;
 }
 
-.flipping .flipperBottom {
-  animation: flipBottom 0.06s ease-out forwards;
+.animateFlipBottom {
+  animation: flipUp 0.08s ease-out 0.03s forwards;
 }
 
-@keyframes flipTop {
-  0% { transform: rotateX(0deg); }
+@keyframes flipDown {
+  0%   { transform: rotateX(0deg); }
   100% { transform: rotateX(-180deg); }
 }
 
-@keyframes flipBottom {
-  0% { transform: rotateX(180deg); }
+@keyframes flipUp {
+  0%   { transform: rotateX(180deg); }
   100% { transform: rotateX(0deg); }
 }
